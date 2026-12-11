@@ -632,7 +632,9 @@ note TEXT
 
 - Empty queues show an honest empty state — never padded with items from another kind.
 
-- A **checker job** (a scheduled run every few minutes) reads the queue directly: it pushes anything stalled, works open `request` items first, and delivers verified completions to the owner *with their links*.
+- A **checker job** (a scheduled run every 15 minutes) reads the queue directly: it pushes anything stalled, works open `request` items first, and delivers verified completions to the owner *with their links*.
+
+- **The D1 read budget sets the cadence.** On the free tier D1 allows 5 million rows read per day per account, counted across every database on the account — and "rows read" means rows *scanned*, not rows returned, so a check that scans the queue every few minutes burns the whole day's budget by afternoon, after which every D1 query fails until the 00:00 UTC reset. D1-reading checks therefore run relaxed: the queue checker every 15 minutes, the blocked-request callout (one batched message naming each blocked request, what unblocks it, and whose move it is) every 9 hours, and any sign-in or data sync into D1 no more often than every 45 minutes. A tighter cadence is earned only on the paid plan, or with indexed, bounded queries that provably scan few rows.
 
 ### The rest of the intranet runs on the same database
 
@@ -814,7 +816,7 @@ Execute in order. Each step names its verification; do not proceed on an unverif
 
 - **The queue page.** Build the items queue on the intranet over D1 (a Worker or Pages Functions holding a scoped D1 token). The agent's own Cloudflare API token is minted per purpose with the minimum scopes the build needs — Pages edit, D1 edit, Access edit, and DNS edit on the one zone — and stored by the §5 secrets rule, never printed. *Verify:* file a test item of each kind, watch each appear in its queue, change a status, and see the `item_log` entry.
 
-- **The queue checker.** Create the scheduled job from §3's queue page: every few minutes it reads the queue directly, works open `request` items first, pushes anything stalled (a diagnosis on the item, never a bare restart), and delivers verified completions to the owner with their links. *Verify:* file a new `request` item and watch the checker pick it up on its next run — the same check the Final acceptance below runs.
+- **The queue checker.** Create the scheduled job from §3's queue page: every 15 minutes it reads the queue directly, works open `request` items first, pushes anything stalled (a diagnosis on the item, never a bare restart), and delivers verified completions to the owner with their links. The 15-minute cadence is set by the D1 read budget (§3) — do not tighten it on the free tier. *Verify:* file a new `request` item and watch the checker pick it up on its next run — the same check the Final acceptance below runs.
 
 - **The intranet sections.** Build the intranet with the full general structure in §2 — the four sections (Content · Work · Technology · Design), every tab in its row, and the third nav row under API and Webpages — including the prompt database under Content → Prompts, Items Monitoring and Items Tracking under Work, and Models and Model tasks under Technology. Tabs with no content yet stand empty and marked as structure only. *Verify:* signed in, every tab in the §2 tables exists in the nav and loads *from the database* — change a test document's title through the API and watch the Docs tab change with no redeploy; run the prompt cycle end to end (create a test prompt, add a version, publish it, read back the live version); register a test image and see it in Imagery; file the test item and see it in both Items Tracking and the Items Monitoring counts.
 
@@ -1215,4 +1217,4 @@ One service, two halves, from the provider the whole setup already runs on: **Em
 Names, account identifiers, email addresses, real domains, item contents, and the original owner's devices and machines — their names, models, addresses and network identifiers — and every other piece of the original owner's data — deliberately, and permanently. A clone is the *structure*: the same pieces, the same queue, the same rules, built fresh in the reader's own accounts. If a step above seems to need a value from the original system, it doesn't — it needs the reader's own equivalent, and that is an **ASK YOUR HUMAN** moment.
 
 Muse Configuration Spec — generic edition
-v51 · 2026-12-10
+v52 · 2026-12-11
