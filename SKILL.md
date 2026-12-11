@@ -634,7 +634,7 @@ note TEXT
 
 - A **checker job** (a scheduled run every 15 minutes) reads the queue directly: it pushes anything stalled, works open `request` items first, and delivers verified completions to the owner *with their links*.
 
-- **The D1 read budget sets the cadence.** On the free tier D1 allows 5 million rows read per day per account, counted across every database on the account — and "rows read" means rows *scanned*, not rows returned, so a check that scans the queue every few minutes burns the whole day's budget by afternoon, after which every D1 query fails until the 00:00 UTC reset. D1-reading checks therefore run relaxed: the queue checker every 15 minutes, the blocked-request callout (one batched message naming each blocked request, what unblocks it, and whose move it is) every 9 hours, and any sign-in or data sync into D1 no more often than every 45 minutes. A tighter cadence is earned only on the paid plan, or with indexed, bounded queries that provably scan few rows.
+- **The D1 read budget sets the cadence.** On the free tier D1 allows 5 million rows read per day per account, counted across every database on the account — and "rows read" means rows *scanned*, not rows returned, so a check that scans the queue every few minutes burns the whole day's budget by afternoon, after which every D1 query fails until the 00:00 UTC reset. D1-reading checks therefore run relaxed: the queue checker every 15 minutes, the blocked-request callout (one batched message naming each blocked request, what unblocks it, and whose move it is) every 4 hours, and any sign-in or data sync into D1 no more often than every 45 minutes. A tighter cadence is earned only on the paid plan, or with indexed, bounded queries that provably scan few rows.
 
 ### The rest of the intranet runs on the same database
 
@@ -1217,4 +1217,4 @@ One service, two halves, from the provider the whole setup already runs on: **Em
 Names, account identifiers, email addresses, real domains, item contents, and the original owner's devices and machines — their names, models, addresses and network identifiers — and every other piece of the original owner's data — deliberately, and permanently. A clone is the *structure*: the same pieces, the same queue, the same rules, built fresh in the reader's own accounts. If a step above seems to need a value from the original system, it doesn't — it needs the reader's own equivalent, and that is an **ASK YOUR HUMAN** moment.
 
 Muse Configuration Spec — generic edition
-v52 · 2026-12-11
+v53 · 2026-12-11
