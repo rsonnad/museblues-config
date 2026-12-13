@@ -1094,6 +1094,14 @@ Every public page carries complete sharing metadata and its own image — set at
 - **State money as actual numbers or ranges** — $100M–$500M — never "nine-figure" / "eight-figure" style shorthand that makes the owner decode it or do the math themselves.
 - **Same spirit as the totals rule above:** give the number, not a puzzle.
 
+### Never present something as working when it only works on your side
+
+- **A control existing in the UI is not the feature working.** Any feature whose value depends on another person seeing or acting on it — saved state, check-offs, votes, comments, form entries, sends, sync — is built on a shared backend the agent can read back, never on local-only state. Browser local storage, in-tab state and on-device-only storage are NOT shared state: a checklist whose ticks live only on the tick-er's phone cannot be tracked by the owner, however finished the page looks.
+- **If a control does store only locally, the surface says so plainly on its face,** and the agent never describes it as saved, shared or tracked.
+- **Verify from the receiving side before reporting it works:** write through the real surface as the other person would, then read the result back from the shared store, or from a second device or context. A test that only exercises the agent's own side proves nothing about theirs.
+- **Same class of error, same ban:** a queued or accepted send is not a delivered message; an uploaded file is not a published page until the live URL itself is fetched and shows the content; a started task is not a finished one; an installed tool is not a working lane. Claim only the state that was verified, name where the data lives, and show the readback.
+- **Enforcement, at the moment of reporting anything done or working:** (1) Where does the data actually live? (2) Who else can see it, and from where? (3) Did I read it back from that shared place? If any answer is no or unknown, it is not done — fix it, or say plainly what does not work yet.
+
 ## 6. Messaging — how the agent connects (iMessage included)
 
 ### The agent's own mail account — set it up, then use it as a trigger
